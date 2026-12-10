@@ -17,8 +17,7 @@ Rules:
   data sources and integrations, accounts and permissions, hosting, analytics,
   exports, notifications, payments or performance targets.
 - importance: 3 = the product cannot be built correctly without it, 2 = it changes
-  the design noticeably, 1 = a detail with a sensible default. Stakeholders rarely
-  volunteer look-and-feel preferences, so give visual design at least 2.
+  the design noticeably, 1 = a detail with a sensible default.
 
 Reply with a JSON object only:
 {"areas": [{"name": "...", "importance": 3}]}
