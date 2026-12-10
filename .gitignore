@@ -1,0 +1,27 @@
+# Secrets and local environment
+.env
+.venv/
+
+# ReqClarifyBench is downloaded by `python -m elicit fetch` and never committed
+third_party/
+
+# Raw dialogue runs, evaluation artefacts and the response cache.
+# Aggregated tables and figures are written to results/ and are kept.
+runs/
+.cache/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+build/
+dist/
+
+# Editors and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

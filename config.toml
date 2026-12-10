@@ -1,0 +1,47 @@
+# Run configuration. Model names, roles and spending caps are fixed here so that
+# every experiment in results/ can be traced back to one file.
+
+[providers.deepseek]
+base_url = "https://api.deepseek.com"
+api_key_env = "DEEPSEEK_API_KEY"
+
+[providers.openai]
+base_url = "https://api.openai.com/v1"
+api_key_env = "OPENAI_API_KEY"
+
+# Aliases used in code and in run directories. Thinking/reasoning is switched off
+# for every model: the experiments compare interview policies, not reasoning depth,
+# and hidden reasoning tokens would dominate the bill.
+[models."deepseek-flash"]
+provider = "deepseek"
+name = "deepseek-flash"
+
+[models."gpt-6.1-terra"]
+provider = "openai"
+name = "gpt-6.1-terra"
+
+[roles]
+assistant = "deepseek-flash"   # both the baseline interviewer and our agent
+simulator = "gpt-6.1-terra"    # ReqClarifyBench user simulator
+judge = "deepseek-flash"       # ReqClarifyBench evaluation scripts
+
+[sampling]
+assistant_temperature = 0.0
+simulator_temperature = 0.7    # value used by the benchmark authors
+judge_temperature = 0.0
+
+# Hard caps in USD. A call that would start after a provider's cap is reached
+# raises BudgetExceeded instead of reaching the API.
+[budget]
+deepseek = 9.0
+openai = 11.0
+
+[benchmark]
+zenodo_record = "23031774"
+archive = "ReqClarifyBench-main.zip"
+databench = "WebGen-Bench"
+personas = ["expert", "vague", "changer"]
+max_turns = 20
+split_seed = 20261210
+dev_tasks = 5
+test_tasks = 15
