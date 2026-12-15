@@ -79,16 +79,24 @@ def cmd_evaluate(args: argparse.Namespace) -> None:
 
     gateway = _gateway(args)
     _guard_peak(args)
+    failed = []
     for episode in _episodes(args, gateway):
         run_dir = completed_run(args.runs, episode, gateway.config)
         if run_dir is None:
             print(f"skip   {episode.tag} (no finished run)")
             continue
-        scores = evaluate_run(gateway, run_dir, episode.task, tag=episode.tag)
+        try:
+            scores = evaluate_run(gateway, run_dir, episode.task, tag=episode.tag)
+        except RuntimeError as error:
+            failed.append(episode.tag)
+            print(f"failed {episode.tag}: {str(error).splitlines()[-1]}")
+            continue
         print(
             f"scored {episode.tag}: ReqAlign={scores.reqalign:.3f} EQR={scores.eqr:.3f} "
             f"AvgClarified={scores.avg_clarified:.2f} questions={scores.questions}"
         )
+    if failed:
+        print(f"{len(failed)} episode(s) could not be scored: {', '.join(failed)}")
     _print_spend(gateway)
 
 
