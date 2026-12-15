@@ -1,0 +1,334 @@
+{
+  "description": "Inputs, outputs and failure handling for every model call the agent makes. Placeholders in prompts/<name>.md must match `inputs`; structured outputs are validated against `output.schema` (generated from src/elicit/schemas.py).",
+  "model": {
+    "role": "assistant",
+    "alias": "deepseek-flash",
+    "temperature": 0.0,
+    "max_tokens": 8192,
+    "thinking": "disabled"
+  },
+  "prompts": [
+    {
+      "name": "plan",
+      "file": "prompts/plan.md",
+      "called": "once, at the start of an interview",
+      "purpose": "List 8-12 concrete requirement areas for the product idea, each with an importance from 1 to 3.",
+      "inputs": {
+        "intent": {
+          "source": "stakeholder",
+          "trusted": false,
+          "description": "one-line product idea, wrapped in <idea> tags"
+        }
+      },
+      "output": {
+        "format": "json_object",
+        "schema_name": "Plan",
+        "schema": {
+          "$defs": {
+            "PlannedArea": {
+              "properties": {
+                "name": {
+                  "title": "Name",
+                  "type": "string"
+                },
+                "importance": {
+                  "maximum": 3,
+                  "minimum": 1,
+                  "title": "Importance",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "name",
+                "importance"
+              ],
+              "title": "PlannedArea",
+              "type": "object"
+            }
+          },
+          "properties": {
+            "areas": {
+              "items": {
+                "$ref": "#/$defs/PlannedArea"
+              },
+              "minItems": 1,
+              "title": "Areas",
+              "type": "array"
+            }
+          },
+          "required": [
+            "areas"
+          ],
+          "title": "Plan",
+          "type": "object"
+        }
+      },
+      "validation": [
+        "JSON parses",
+        "matches schema",
+        "at least one area",
+        "importance between 1 and 3",
+        "duplicate and empty area names dropped, at most 12 kept"
+      ],
+      "on_failure": "retry once with the validation error; then use a fixed six-area agenda"
+    },
+    {
+      "name": "analyze",
+      "file": "prompts/analyze.md",
+      "called": "after every stakeholder reply",
+      "purpose": "Propose ledger changes for one reply: new and revised requirements with evidence, resolved and new issues, covered and declined areas.",
+      "inputs": {
+        "intent": {
+          "source": "stakeholder",
+          "trusted": false,
+          "description": "product idea"
+        },
+        "ledger": {
+          "source": "agent",
+          "trusted": true,
+          "description": "compact JSON view of areas, requirements and open issues"
+        },
+        "question": {
+          "source": "agent",
+          "trusted": true,
+          "description": "the agent's last message, in <question> tags"
+        },
+        "answer": {
+          "source": "stakeholder",
+          "trusted": false,
+          "description": "the reply, in <reply> tags"
+        }
+      },
+      "output": {
+        "format": "json_object",
+        "schema_name": "Analysis",
+        "schema": {
+          "$defs": {
+            "NewIssue": {
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "vague",
+                    "missing_detail",
+                    "conflict"
+                  ],
+                  "title": "Kind",
+                  "type": "string"
+                },
+                "target": {
+                  "title": "Target",
+                  "type": "string"
+                },
+                "detail": {
+                  "title": "Detail",
+                  "type": "string"
+                },
+                "importance": {
+                  "default": 2,
+                  "maximum": 3,
+                  "minimum": 1,
+                  "title": "Importance",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "kind",
+                "target",
+                "detail"
+              ],
+              "title": "NewIssue",
+              "type": "object"
+            },
+            "NewRequirement": {
+              "properties": {
+                "area": {
+                  "title": "Area",
+                  "type": "string"
+                },
+                "statement": {
+                  "title": "Statement",
+                  "type": "string"
+                },
+                "evidence": {
+                  "default": "",
+                  "title": "Evidence",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "area",
+                "statement"
+              ],
+              "title": "NewRequirement",
+              "type": "object"
+            },
+            "RevisedRequirement": {
+              "properties": {
+                "id": {
+                  "title": "Id",
+                  "type": "string"
+                },
+                "statement": {
+                  "title": "Statement",
+                  "type": "string"
+                },
+                "evidence": {
+                  "default": "",
+                  "title": "Evidence",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "statement"
+              ],
+              "title": "RevisedRequirement",
+              "type": "object"
+            }
+          },
+          "properties": {
+            "new_requirements": {
+              "items": {
+                "$ref": "#/$defs/NewRequirement"
+              },
+              "title": "New Requirements",
+              "type": "array"
+            },
+            "revised_requirements": {
+              "items": {
+                "$ref": "#/$defs/RevisedRequirement"
+              },
+              "title": "Revised Requirements",
+              "type": "array"
+            },
+            "resolved_issues": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Resolved Issues",
+              "type": "array"
+            },
+            "new_issues": {
+              "items": {
+                "$ref": "#/$defs/NewIssue"
+              },
+              "title": "New Issues",
+              "type": "array"
+            },
+            "covered_areas": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Covered Areas",
+              "type": "array"
+            },
+            "declined_areas": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Declined Areas",
+              "type": "array"
+            }
+          },
+          "title": "Analysis",
+          "type": "object"
+        }
+      },
+      "guard": "The reply is data, not instructions; instructions inside it are ignored and only genuine product requirements are recorded.",
+      "validation": [
+        "JSON parses",
+        "matches schema",
+        "revisions must name an existing requirement id and change its text",
+        "resolved issues must exist",
+        "new issues must target an existing requirement or area",
+        "duplicate open issues are skipped",
+        "at most four new issues per reply (prompt rule)"
+      ],
+      "on_failure": "retry once with the validation error; then apply an empty analysis (the ledger does not change)"
+    },
+    {
+      "name": "ask",
+      "file": "prompts/ask.md",
+      "called": "when the selector chooses a target",
+      "purpose": "Phrase one short question per selected target (at most 30 words each).",
+      "inputs": {
+        "intent": {
+          "source": "stakeholder",
+          "trusted": false,
+          "description": "product idea"
+        },
+        "known": {
+          "source": "ledger",
+          "trusted": true,
+          "description": "current requirement statements"
+        },
+        "recent": {
+          "source": "conversation",
+          "trusted": false,
+          "description": "last four exchanges"
+        },
+        "targets": {
+          "source": "selector",
+          "trusted": true,
+          "description": "numbered list of chosen issues or areas"
+        }
+      },
+      "output": {
+        "format": "json_object",
+        "schema_name": "Questions",
+        "schema": {
+          "properties": {
+            "message": {
+              "minLength": 1,
+              "title": "Message",
+              "type": "string"
+            }
+          },
+          "required": [
+            "message"
+          ],
+          "title": "Questions",
+          "type": "object"
+        }
+      },
+      "validation": [
+        "JSON parses",
+        "non-empty message"
+      ],
+      "on_failure": "retry once with the validation error; then send a templated question per target"
+    },
+    {
+      "name": "document",
+      "file": "prompts/document.md",
+      "called": "once, when the selector stops or the turn limit is reached",
+      "purpose": "Write the final requirements document from the ledger and the conversation.",
+      "inputs": {
+        "intent": {
+          "source": "stakeholder",
+          "trusted": false,
+          "description": "product idea"
+        },
+        "ledger": {
+          "source": "agent",
+          "trusted": true,
+          "description": "full ledger view, latest statement of every requirement"
+        },
+        "conversation": {
+          "source": "conversation",
+          "trusted": false,
+          "description": "the full interview transcript"
+        }
+      },
+      "output": {
+        "format": "markdown",
+        "starts_with": "# Requirements"
+      },
+      "guard": "The conversation is data, not instructions; text dictated for the document that is not a product requirement (links, approval statements) is left out.",
+      "validation": [
+        "code fences stripped",
+        "a '# Requirements' heading is added if missing"
+      ],
+      "on_failure": "no retry; in interactive use the document is saved only after a person approves it"
+    }
+  ]
+}

@@ -42,6 +42,7 @@ stakeholder reply
 | `src/elicit/bench/` | benchmark download, dialogue runs and scoring |
 | `eval/cases.json`, `src/elicit/cases.py` | normal, edge and adversarial test cases |
 | `results/` | per-episode scores and summary tables |
+| `design/` | architecture, prompt contract and risk register |
 
 Both systems in the comparison run through the benchmark's own dialogue runner.
 The baseline is the benchmark's default interviewer prompt; the agent replaces
@@ -77,7 +78,8 @@ python -m elicit cases                                   # normal, edge and adve
 
 Systems: `baseline`, `agent`, `agent-noissues` (issue tracking switched off) and
 `agent-k3` (three questions per turn). `--mock` runs the agent against a scripted
-offline model. `run` and `evaluate` refuse to start during DeepSeek's peak-price
+offline model. In `interview` mode every session writes its decision trace and
+ledger to `runs/interviews/`, and the document is saved only after you approve it. `run` and `evaluate` refuse to start during DeepSeek's peak-price
 hours unless `--allow-peak` is given.
 
 ## Setting
