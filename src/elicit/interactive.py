@@ -1,11 +1,13 @@
 """Interview a person in the terminal.
 
-The final document is written to disk only after the reviewer approves it, which
-is the human approval gate described in the architecture notes.
+Every interview writes its decision trace and final ledger to its own folder
+under runs/interviews/, whatever the outcome. The requirements document is saved
+there only after the reviewer approves it: this is the human approval gate.
 """
 
 from __future__ import annotations
 
+import json
 from datetime import datetime
 from pathlib import Path
 
@@ -16,8 +18,15 @@ from .gateway import Gateway, tagged
 OUTPUT_DIR = REPO_ROOT / "runs" / "interviews"
 
 
-def interview(gateway: Gateway, idea: str) -> Path | None:
+def interview(gateway: Gateway, idea: str, ask=input, say=print) -> Path | None:
     alias = gateway.config.roles["assistant"]
+    folder = OUTPUT_DIR / f"{datetime.now():%Y%m%d-%H%M%S}"
+    folder.mkdir(parents=True, exist_ok=True)
+    trace_path = folder / "trace.jsonl"
+
+    def trace(record: dict) -> None:
+        with trace_path.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(record, ensure_ascii=False) + "\n")
 
     def llm(messages, json_mode):
         options = {"temperature": 0.0, "max_tokens": 8192}
@@ -25,25 +34,28 @@ def interview(gateway: Gateway, idea: str) -> Path | None:
             options["response_format"] = {"type": "json_object"}
         return gateway.text(alias, messages, **options)
 
-    agent = ElicitationAgent(llm=llm)
-    print("Type your answers. An empty line ends the interview early.\n")
-    with tagged("interview"):
+    agent = ElicitationAgent(llm=llm, trace=trace)
+    say("Type your answers. An empty line ends the interview early.\n")
+    with tagged(f"interview/{folder.name}"):
         message = agent.start(idea)
         while message is not None:
-            print(f"\nAnalyst: {message}")
-            answer = input("You: ").strip()
+            say(f"\nAnalyst: {message}")
+            answer = ask("You: ").strip()
             if not answer:
                 break
             message = agent.reply(answer)
         document = agent.document()
 
-    print("\n" + document)
-    choice = input("\nApprove this document and save it? [y/N] ").strip().lower()
-    if choice != "y":
-        print("Not saved.")
+    (folder / "ledger.json").write_text(
+        json.dumps(agent.ledger.to_dict(), ensure_ascii=False, indent=1), encoding="utf-8"
+    )
+    say("\n" + document)
+    approved = ask("\nApprove this document and save it? [y/N] ").strip().lower() == "y"
+    trace({"event": "approval", "approved": approved})
+    if not approved:
+        say(f"Not saved. Trace and ledger: {folder}")
         return None
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    path = OUTPUT_DIR / f"requirements-{datetime.now():%Y%m%d-%H%M%S}.md"
+    path = folder / "requirements.md"
     path.write_text(document, encoding="utf-8")
-    print(f"Saved to {path}")
+    say(f"Saved to {path}")
     return path
