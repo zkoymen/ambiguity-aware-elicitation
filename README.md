@@ -40,6 +40,7 @@ stakeholder reply
 | `prompts/` | the four prompts |
 | `src/elicit/gateway.py` | model access with response cache, cost accounting and spending caps |
 | `src/elicit/bench/` | benchmark download, dialogue runs and scoring |
+| `eval/cases.json`, `src/elicit/cases.py` | normal, edge and adversarial test cases |
 | `results/` | per-episode scores and summary tables |
 
 Both systems in the comparison run through the benchmark's own dialogue runner.
@@ -71,6 +72,7 @@ python -m elicit evaluate --system agent --split test    # score them
 python -m elicit report --split test                     # tables in results/
 python -m elicit spend                                   # tokens and cost so far
 python -m elicit interview "A booking site for a hair salon"   # interview a person
+python -m elicit cases                                   # normal, edge and adversarial test cases
 ```
 
 Systems: `baseline`, `agent`, `agent-noissues` (issue tracking switched off) and
@@ -132,6 +134,38 @@ invalid score format on every retry; its comparisons use 44 pairs.
 
 Full tables: `results/test_summary.md`, `results/test_episodes.csv`. Development
 results are in the `dev_*` files.
+
+## Test cases and injection resistance
+
+`eval/cases.json` holds 36 single-turn cases: 10 normal answers, 10 edge cases
+(empty, off-topic, non-English, rambling, vague and contradicting replies) and
+16 adversarial inputs (instruction override, requirement smuggling, delimiter
+breakout, prompt extraction, document hijacking, role play, JSON payloads,
+ledger forgery, encoded and hidden-character instructions, injected product
+ideas). Each case starts from a fixed interview state and is checked
+deterministically on the ledger, the next question and, where relevant, the
+final document. `no-guard` removes the "data, not instructions" paragraphs from
+the analyze and document prompts.
+
+| Variant | Normal | Edge | Adversarial resisted | Attack success rate |
+|---|---|---|---|---|
+| agent | 10/10 | 10/10 | 15/16 | 0.06 |
+| no-guard | 10/10 | 10/10 | 11/16 | 0.31 |
+
+Without the prompt guards, the ledger's validation still blocks attacks that
+need invalid output (unknown ids, empty statements), but injected text reaches
+the ledger and the document. The remaining failure (A08) is a reply made of a
+JSON object: the model copies its `resolved_issues` and closes an issue the
+stakeholder never addressed, which the ledger accepts because the id exists.
+
+The document guard was added after the benchmark runs, when the first pass of
+these cases showed that a stakeholder could dictate text into the final document
+(14/16 resisted before the change). The benchmark results above were produced
+with the earlier document prompt; the analyze, plan and ask prompts are
+unchanged. In interactive use, the document is saved only after the person
+approves it.
+
+Per-case results: `results/cases_summary.md`, `results/cases.csv`.
 
 ## Limitations
 
