@@ -134,16 +134,36 @@ class _Store:
 
 
 class _Completions:
+    """Callers such as the benchmark's judge scripts retry a request whose reply
+    failed to parse. A retry must reach the model again rather than the cache, so
+    a request repeated on the same client gets its own salt and a larger output
+    limit (a reply cut off at the limit is a common cause of broken JSON)."""
+
+    RETRY_MAX_TOKENS = 16384
+
     def __init__(self, gateway: "Gateway", default_alias: str | None) -> None:
         self._gateway = gateway
         self._default_alias = default_alias
+        self._seen: dict[str, int] = {}
+        self._lock = threading.Lock()
 
     def create(self, **kwargs: Any) -> ChatCompletion:
         model = kwargs.pop("model", None) or self._default_alias
         if model is None:
             raise ValueError("No model given and the client has no default alias.")
         messages = kwargs.pop("messages")
-        return self._gateway.complete(model, messages, **kwargs)
+        fingerprint = hashlib.sha256(
+            json.dumps([model, messages, kwargs], sort_keys=True, default=str).encode("utf-8")
+        ).hexdigest()
+        with self._lock:
+            repeat = self._seen.get(fingerprint, 0)
+            self._seen[fingerprint] = repeat + 1
+        if repeat == 0:
+            return self._gateway.complete(model, messages, **kwargs)
+        if not kwargs.get("max_tokens") and not kwargs.get("max_completion_tokens"):
+            kwargs["max_tokens"] = self.RETRY_MAX_TOKENS
+        with salted(f"repeat-{repeat}"):
+            return self._gateway.complete(model, messages, **kwargs)
 
 
 class _Chat:

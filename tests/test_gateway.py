@@ -48,6 +48,21 @@ def test_client_shim_resolves_aliases(tmp_path):
     assert calls == ["gpt-6.1-terra"]
 
 
+def test_repeated_request_on_a_client_skips_the_cache(tmp_path):
+    respond, calls = counting_responder()
+    gateway = Gateway(CONFIG, db_path=tmp_path / "g.sqlite", mock=respond)
+    request = {"model": "deepseek-flash", "messages": [{"role": "user", "content": "judge this"}]}
+
+    client = gateway.client()
+    first = client.chat.completions.create(**request).choices[0].message.content
+    retry = client.chat.completions.create(**request).choices[0].message.content
+    assert (first, retry) == ("reply 1", "reply 2")
+
+    # a fresh client (a new evaluation run) is served from the cache again
+    again = gateway.client().chat.completions.create(**request).choices[0].message.content
+    assert again == "reply 1" and len(calls) == 2
+
+
 def test_thinking_is_disabled_for_every_provider():
     deepseek = Gateway._normalise(CONFIG.model("deepseek-flash"), {"max_completion_tokens": 10})
     assert deepseek["extra_body"] == {"thinking": {"type": "disabled"}}
