@@ -124,6 +124,19 @@ def _print_spend(gateway: Gateway, tag_prefix: str = "") -> None:
         print(f"{provider}: ${spent.get(provider, 0.0):.4f} spent of ${cap:.2f} cap")
 
 
+def cmd_cases(args: argparse.Namespace) -> None:
+    from .cases import run_suite, write_results
+
+    gateway = _gateway(args)
+    if not args.mock:
+        _guard_peak(args)
+    out_dir = REPO_ROOT / "runs" / ("cases-mock" if args.mock else "cases")
+    outcomes = run_suite(gateway, args.variants, out_dir, args.ids)
+    if not args.mock and not args.ids:
+        print(write_results(outcomes, REPO_ROOT / "results"))
+    _print_spend(gateway, tag_prefix="cases/")
+
+
 def cmd_interview(args: argparse.Namespace) -> None:
     from .interactive import interview
 
@@ -165,6 +178,13 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("spend", help="show token usage and cost")
     p.add_argument("--tag", default="")
     p.set_defaults(func=cmd_spend)
+
+    p = sub.add_parser("cases", help="run the normal, edge and adversarial test cases")
+    p.add_argument("--variants", nargs="+", choices=["agent", "no-guard"], default=["agent", "no-guard"])
+    p.add_argument("--ids", nargs="+", default=None, help="run only these case ids")
+    p.add_argument("--allow-peak", action="store_true")
+    p.add_argument("--mock", action="store_true")
+    p.set_defaults(func=cmd_cases)
 
     p = sub.add_parser("interview", help="interview a human in the terminal")
     p.add_argument("idea", help="one-line product idea")
