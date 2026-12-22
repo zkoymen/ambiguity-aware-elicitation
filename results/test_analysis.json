@@ -1,0 +1,492 @@
+{
+  "pairs": {
+    "agent-noissues/reqalign": {
+      "n": 45,
+      "mean_diff": 0.03603498646876149,
+      "ci_low": -0.003468357472164686,
+      "ci_high": 0.07611073383178865,
+      "p_value": 0.08014599270036499,
+      "wins": 27,
+      "losses": 17
+    },
+    "agent-noissues/eqr": {
+      "n": 45,
+      "mean_diff": 0.051840522030229735,
+      "ci_low": 0.012314135956389628,
+      "ci_high": 0.08906247244906766,
+      "p_value": 0.01159942002899855,
+      "wins": 29,
+      "losses": 16
+    },
+    "agent-k3/reqalign": {
+      "n": 44,
+      "mean_diff": 0.002789795545888578,
+      "ci_low": -0.0366180823898115,
+      "ci_high": 0.043045302604826315,
+      "p_value": 0.8931553422328884,
+      "wins": 20,
+      "losses": 22
+    },
+    "agent-k3/eqr": {
+      "n": 44,
+      "mean_diff": -0.1040604949502742,
+      "ci_low": -0.1329312299616006,
+      "ci_high": -0.07407182764846676,
+      "p_value": 4.999750012499375e-05,
+      "wins": 6,
+      "losses": 38
+    }
+  },
+  "personas": {
+    "agent/expert": {
+      "n": 15,
+      "mean_diff": 0.006764517438200598,
+      "ci_low": -0.08475167468511795,
+      "ci_high": 0.10089139669651266,
+      "p_value": 0.8876056197190141,
+      "wins": 8,
+      "losses": 7
+    },
+    "agent/vague": {
+      "n": 15,
+      "mean_diff": 0.13880317273552836,
+      "ci_low": 0.06870552909560988,
+      "ci_high": 0.20738337414679026,
+      "p_value": 0.0030498475076246186,
+      "wins": 12,
+      "losses": 2
+    },
+    "agent/changer": {
+      "n": 15,
+      "mean_diff": 0.18174724352569196,
+      "ci_low": 0.11866370804580219,
+      "ci_high": 0.24323418048800305,
+      "p_value": 0.000599970001499925,
+      "wins": 14,
+      "losses": 1
+    },
+    "agent-noissues/expert": {
+      "n": 15,
+      "mean_diff": 0.042046238828111065,
+      "ci_low": -0.05725112051134521,
+      "ci_high": 0.14336747728046684,
+      "p_value": 0.4373781310934453,
+      "wins": 8,
+      "losses": 7
+    },
+    "agent-noissues/vague": {
+      "n": 15,
+      "mean_diff": 0.17382277949451252,
+      "ci_low": 0.08279694065946011,
+      "ci_high": 0.2615723608110028,
+      "p_value": 0.004049797510124494,
+      "wins": 13,
+      "losses": 2
+    },
+    "agent-noissues/changer": {
+      "n": 15,
+      "mean_diff": 0.2195508747830818,
+      "ci_low": 0.1350115316105745,
+      "ci_high": 0.30840547150628866,
+      "p_value": 0.00044997750112494374,
+      "wins": 13,
+      "losses": 2
+    },
+    "agent-k3/expert": {
+      "n": 15,
+      "mean_diff": 0.048643148190882016,
+      "ci_low": -0.025473558358141715,
+      "ci_high": 0.12454863211997298,
+      "p_value": 0.23908804559772012,
+      "wins": 9,
+      "losses": 6
+    },
+    "agent-k3/vague": {
+      "n": 14,
+      "mean_diff": 0.12377849528022579,
+      "ci_low": 0.04140305698437346,
+      "ci_high": 0.2022545856052947,
+      "p_value": 0.013649317534123294,
+      "wins": 11,
+      "losses": 3
+    },
+    "agent-k3/changer": {
+      "n": 15,
+      "mean_diff": 0.1669426252693206,
+      "ci_low": 0.07001888065663055,
+      "ci_high": 0.2553465277645837,
+      "p_value": 0.0071996400179991,
+      "wins": 12,
+      "losses": 3
+    }
+  },
+  "tasks": {
+    "agent": {
+      "tasks": 15,
+      "mean_diff": 0.10910497789980697,
+      "p_value": 0.001708984375,
+      "better_in": 13
+    },
+    "agent-noissues": {
+      "tasks": 15,
+      "mean_diff": 0.14513996436856846,
+      "p_value": 0.0025634765625,
+      "better_in": 11
+    },
+    "agent-k3": {
+      "tasks": 15,
+      "mean_diff": 0.11746143295988047,
+      "p_value": 0.00531005859375,
+      "better_in": 13
+    }
+  },
+  "contradictions": {
+    "baseline": {
+      "feature stated as absent or restricted": 10,
+      "other": 12
+    },
+    "agent": {
+      "feature stated as absent or restricted": 39,
+      "palette statement": 107,
+      "other": 16
+    },
+    "agent-noissues": {
+      "other": 30,
+      "feature stated as absent or restricted": 23
+    },
+    "agent-k3": {
+      "other": 31,
+      "feature stated as absent or restricted": 20,
+      "palette statement": 3
+    }
+  },
+  "interviews": {
+    "agent": {
+      "episodes": 45,
+      "question_turns": 19.711111111111112,
+      "stopped_by_rule": 5,
+      "targets": {
+        "area": 450,
+        "vague": 102,
+        "missing_detail": 331,
+        "conflict": 4
+      },
+      "by_target": {
+        "area": {
+          "questions": 814,
+          "eqr": 0.5073710073710074,
+          "avg_clarified": 2.14004914004914
+        },
+        "vague": {
+          "questions": 127,
+          "eqr": 0.4566929133858268,
+          "avg_clarified": 1.4566929133858268
+        },
+        "missing_detail": {
+          "questions": 515,
+          "eqr": 0.32233009708737864,
+          "avg_clarified": 1.2388349514563106
+        },
+        "conflict": {
+          "questions": 4,
+          "eqr": 0.75,
+          "avg_clarified": 1.5
+        }
+      },
+      "issues_from_model": {
+        "missing_detail": 615,
+        "vague": 163,
+        "conflict": 7
+      },
+      "issues_from_detector": 28,
+      "rejected_changes": 7,
+      "invalid_outputs": 0,
+      "areas_never_asked": 1.9111111111111112,
+      "visual_area": {
+        "asked, clean": 21,
+        "not asked, clean": 13,
+        "not asked, contradicted": 11
+      },
+      "quotes": 1181,
+      "quotes_found": 1181
+    },
+    "agent-noissues": {
+      "episodes": 45,
+      "question_turns": 14.977777777777778,
+      "stopped_by_rule": 43,
+      "targets": {
+        "area": 674
+      },
+      "by_target": {
+        "area": {
+          "questions": 1176,
+          "eqr": 0.4923469387755102,
+          "avg_clarified": 2.1547619047619047
+        }
+      },
+      "issues_from_model": {
+        "missing_detail": 551,
+        "vague": 184,
+        "conflict": 11
+      },
+      "issues_from_detector": 21,
+      "rejected_changes": 8,
+      "invalid_outputs": 0,
+      "areas_never_asked": 0.0,
+      "visual_area": {
+        "asked, clean": 38,
+        "not asked, clean": 7
+      },
+      "quotes": 1068,
+      "quotes_found": 1065
+    },
+    "agent-k3": {
+      "episodes": 44,
+      "question_turns": 10.045454545454545,
+      "stopped_by_rule": 44,
+      "targets": {
+        "area": 686,
+        "missing_detail": 472,
+        "vague": 88,
+        "conflict": 2
+      },
+      "by_target": {
+        "area": {
+          "questions": 511,
+          "eqr": 0.4050880626223092,
+          "avg_clarified": 1.735812133072407
+        },
+        "vague": {
+          "questions": 15,
+          "eqr": 0.3333333333333333,
+          "avg_clarified": 1.4
+        },
+        "missing_detail": {
+          "questions": 176,
+          "eqr": 0.2215909090909091,
+          "avg_clarified": 0.9772727272727273
+        }
+      },
+      "issues_from_model": {
+        "missing_detail": 635,
+        "vague": 93,
+        "conflict": 3
+      },
+      "issues_from_detector": 18,
+      "rejected_changes": 11,
+      "invalid_outputs": 0,
+      "areas_never_asked": 0.0,
+      "visual_area": {
+        "asked, clean": 38,
+        "not asked, contradicted": 1,
+        "not asked, clean": 5
+      },
+      "quotes": 932,
+      "quotes_found": 932
+    }
+  },
+  "curve": {
+    "baseline": [
+      16.644444444444446,
+      29.444444444444443,
+      36.91111111111111,
+      39.577777777777776,
+      41.044444444444444,
+      41.82222222222222,
+      42.0,
+      42.06666666666667,
+      42.15555555555556,
+      42.15555555555556,
+      42.15555555555556,
+      42.15555555555556,
+      42.15555555555556,
+      42.15555555555556,
+      42.15555555555556,
+      42.15555555555556,
+      42.15555555555556,
+      42.15555555555556,
+      42.15555555555556,
+      42.15555555555556
+    ],
+    "agent": [
+      5.133333333333334,
+      8.644444444444444,
+      12.044444444444444,
+      15.688888888888888,
+      19.22222222222222,
+      22.2,
+      25.733333333333334,
+      27.88888888888889,
+      30.177777777777777,
+      31.244444444444444,
+      32.24444444444445,
+      33.71111111111111,
+      35.22222222222222,
+      36.62222222222222,
+      38.17777777777778,
+      39.333333333333336,
+      40.06666666666667,
+      41.266666666666666,
+      42.75555555555555,
+      44.24444444444445
+    ],
+    "agent-noissues": [
+      5.0,
+      8.28888888888889,
+      13.133333333333333,
+      16.2,
+      20.57777777777778,
+      24.2,
+      26.177777777777777,
+      28.68888888888889,
+      30.288888888888888,
+      33.53333333333333,
+      35.82222222222222,
+      38.733333333333334,
+      41.333333333333336,
+      43.53333333333333,
+      44.91111111111111,
+      45.8,
+      46.06666666666667,
+      46.31111111111111,
+      46.31111111111111,
+      46.333333333333336
+    ],
+    "agent-k3": [
+      7.9772727272727275,
+      16.227272727272727,
+      20.5,
+      23.954545454545453,
+      29.545454545454547,
+      34.61363636363637,
+      38.52272727272727,
+      41.52272727272727,
+      43.04545454545455,
+      43.95454545454545,
+      45.56818181818182,
+      46.34090909090909,
+      46.52272727272727,
+      46.52272727272727,
+      46.52272727272727,
+      46.52272727272727,
+      46.52272727272727,
+      46.52272727272727,
+      46.52272727272727,
+      46.52272727272727
+    ]
+  },
+  "coverage": {
+    "baseline/all": {
+      "clarified": 0.2327715679432179,
+      "covered": 0.44631421666698656,
+      "covered_clarified": 0.21568544792975777,
+      "covered_other": 0.2306287687372287,
+      "words": 914.8222222222222
+    },
+    "baseline/expert": {
+      "clarified": 0.4069411853327611,
+      "covered": 0.6362486418696306,
+      "covered_clarified": 0.37879795139308337,
+      "covered_other": 0.2574506904765472,
+      "words": 1080.6666666666667
+    },
+    "baseline/vague": {
+      "clarified": 0.12853833793231836,
+      "covered": 0.3445545782707488,
+      "covered_clarified": 0.11715162923182702,
+      "covered_other": 0.2274029490389218,
+      "words": 809.0666666666667
+    },
+    "baseline/changer": {
+      "clarified": 0.16283518056457436,
+      "covered": 0.35813942986058017,
+      "covered_clarified": 0.15110676316436292,
+      "covered_other": 0.20703266669621723,
+      "words": 854.7333333333333
+    },
+    "agent/all": {
+      "clarified": 0.24807675271633392,
+      "covered": 0.5733054707877127,
+      "covered_clarified": 0.23491159213910626,
+      "covered_other": 0.33839387864860637,
+      "words": 1372.4
+    },
+    "agent/expert": {
+      "clarified": 0.3311290362331872,
+      "covered": 0.6622650410948651,
+      "covered_clarified": 0.31649056704546474,
+      "covered_other": 0.34577447404940026,
+      "words": 1431.2666666666667
+    },
+    "agent/vague": {
+      "clarified": 0.2008864789381703,
+      "covered": 0.5161675641064043,
+      "covered_clarified": 0.18158546052812058,
+      "covered_other": 0.3345821035782838,
+      "words": 1401.2
+    },
+    "agent/changer": {
+      "clarified": 0.2122147429776442,
+      "covered": 0.5414838071618687,
+      "covered_clarified": 0.20665874884373345,
+      "covered_other": 0.3348250583181352,
+      "words": 1284.7333333333333
+    },
+    "agent-noissues/all": {
+      "clarified": 0.2613112842402413,
+      "covered": 0.5954172613196136,
+      "covered_clarified": 0.24870057441709292,
+      "covered_other": 0.34671668690252067,
+      "words": 1340.8
+    },
+    "agent-noissues/expert": {
+      "clarified": 0.3271103712702278,
+      "covered": 0.6818693574132264,
+      "covered_clarified": 0.3143357129108798,
+      "covered_other": 0.3675336445023466,
+      "words": 1453.3333333333333
+    },
+    "agent-noissues/vague": {
+      "clarified": 0.23842020472490738,
+      "covered": 0.5255748209432117,
+      "covered_clarified": 0.2190139102260975,
+      "covered_other": 0.3065609107171143,
+      "words": 1302.0666666666666
+    },
+    "agent-noissues/changer": {
+      "clarified": 0.21840327672558876,
+      "covered": 0.5788076056024026,
+      "covered_clarified": 0.21275210011430148,
+      "covered_other": 0.3660555054881011,
+      "words": 1267.0
+    },
+    "agent-k3/all": {
+      "clarified": 0.26024890154938535,
+      "covered": 0.56591479639372,
+      "covered_clarified": 0.24696189851405229,
+      "covered_other": 0.3189528978796678,
+      "words": 1130.7727272727273
+    },
+    "agent-k3/expert": {
+      "clarified": 0.37514951324622337,
+      "covered": 0.6886239578936058,
+      "covered_clarified": 0.35865907466805486,
+      "covered_other": 0.3299648832255509,
+      "words": 1272.8666666666666
+    },
+    "agent-k3/vague": {
+      "clarified": 0.19203893634284322,
+      "covered": 0.48062171403036397,
+      "covered_clarified": 0.1831875149798369,
+      "covered_other": 0.2974341990505271,
+      "words": 1101.7857142857142
+    },
+    "agent-k3/changer": {
+      "clarified": 0.20901092404532,
+      "covered": 0.5228125117663001,
+      "covered_clarified": 0.19478748032531754,
+      "covered_other": 0.32802503144098255,
+      "words": 1015.7333333333333
+    }
+  }
+}

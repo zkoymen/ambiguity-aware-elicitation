@@ -107,6 +107,13 @@ def cmd_report(args: argparse.Namespace) -> None:
     print(build_report(config, args.runs, args.split, REPO_ROOT / "results"))
 
 
+def cmd_analyze(args: argparse.Namespace) -> None:
+    from .analysis import build_analysis
+
+    config = load_config(args.config)
+    print(build_analysis(config, args.runs, args.split, REPO_ROOT / "results"))
+
+
 def cmd_spend(args: argparse.Namespace) -> None:
     _print_spend(_gateway(args), tag_prefix=args.tag)
 
@@ -170,10 +177,14 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("--mock", action="store_true")
         p.set_defaults(func=func)
 
-    p = sub.add_parser("report", help="aggregate scores into results/")
-    p.add_argument("--split", choices=["dev", "test"], required=True)
-    p.add_argument("--runs", type=Path, default=RUNS)
-    p.set_defaults(func=cmd_report)
+    for name, func, help_text in (
+        ("report", cmd_report, "aggregate scores into results/"),
+        ("analyze", cmd_analyze, "analyse traces and judge outputs of scored runs"),
+    ):
+        p = sub.add_parser(name, help=help_text)
+        p.add_argument("--split", choices=["dev", "test"], required=True)
+        p.add_argument("--runs", type=Path, default=RUNS)
+        p.set_defaults(func=func)
 
     p = sub.add_parser("spend", help="show token usage and cost")
     p.add_argument("--tag", default="")
