@@ -4,7 +4,8 @@ An interview agent that elicits software requirements from a stakeholder. It kee
 a ledger of what the stakeholder has said and what is still open (vague wording,
 missing details, answers that contradict each other), asks one question at a time
 about the target that is most worth asking about, and writes the requirements
-document from the ledger when nothing left is worth the stakeholder's time.
+document from the ledger when nothing left is worth the stakeholder's time or the
+turn limit is reached.
 
 The agent is evaluated on [ReqClarifyBench](https://zenodo.org/records/23031774).
 Its stakeholders are simulated by an LLM in three personas: an expert who answers
@@ -80,8 +81,9 @@ python -m elicit cases                                   # normal, edge and adve
 Systems: `baseline`, `agent`, `agent-noissues` (issue tracking switched off) and
 `agent-k3` (three questions per turn). `--mock` runs the agent against a scripted
 offline model. In `interview` mode every session writes its decision trace and
-ledger to `runs/interviews/`, and the document is saved only after you approve it. `run` and `evaluate` refuse to start during DeepSeek's peak-price
-hours unless `--allow-peak` is given.
+ledger to `runs/interviews/`, and the document is saved only after you approve
+it. `run` and `evaluate` refuse to start during DeepSeek's peak-price hours
+unless `--allow-peak` is given.
 
 ## Setting
 
@@ -131,7 +133,8 @@ Where the gain comes from (`results/test_analysis.md`):
   (+0.052, p = 0.012) and shorter interviews; the ReqAlign difference (+0.036) is
   not significant (p = 0.08). Questions about missing details pay off less often
   than questions about agenda areas (EQR 0.322 vs 0.507) and outrank less
-  important areas, so on average 1.9 planned areas are never asked about.
+  important areas, so on average 1.9 planned areas are still open at the end
+  without having been asked about.
 * **Three questions per turn** reach the same document quality in about half the
   turns, at a lower question effectiveness.
 
@@ -186,6 +189,8 @@ Per-case results: `results/cases_summary.md`, `results/cases.csv`.
 ## Limitations
 
 All stakeholders are simulated, and the results describe behaviour against these
-simulators rather than people. The judge is an LLM from the same family as the
-interviewer; both compared systems share it, so the comparison is fair but the
-absolute scores carry its bias. The tasks are website requirements only.
+simulators rather than people. The judge is the same model as the interviewer;
+both compared systems share it, but the absolute scores carry its bias. The agent
+and the baseline differ in their document instructions as well as in their
+interview policy. Each interview was run once. The tasks are website
+requirements only.

@@ -7,7 +7,7 @@ requirements document. Its only input is text from the stakeholder (a product
 idea, then answers), and its only outputs are questions and one Markdown
 document. It has no tools: it does not run code, read or write files on its own,
 browse, or send messages. Every model call goes through one component, the
-gateway, which is also the only part of the system that talks to the network.
+gateway. The only other network access is the one-time benchmark download.
 
 ```
                  product idea / answers (untrusted text)
@@ -102,8 +102,9 @@ of guessing.
 ## Memory policy
 
 The ledger lives for one interview and is not shared between interviews. Nothing
-the stakeholder says is stored outside that interview's folder. The response
-cache (`.cache/`) and run folders (`runs/`) stay on the local machine and are
+the stakeholder says is stored outside that interview's folder and the response
+cache, which keeps model replies and may repeat parts of an answer. The cache
+(`.cache/`) and the run folders (`runs/`) stay on the local machine and are
 excluded from version control.
 
 ## Audit trail
@@ -129,7 +130,8 @@ excluded from version control.
 | Judge | `deepseek-flash` | temperature 0, thinking disabled |
 
 Models, roles, sampling and caps are fixed in `config.toml`. The agent and the
-baseline use the same model, so the comparison measures the interview policy.
+baseline use the same model, so the comparison measures the agent's design: its
+interview policy together with its document prompt.
 
 ## Mock mode
 
