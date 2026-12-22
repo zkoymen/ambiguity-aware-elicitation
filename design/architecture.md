@@ -44,7 +44,7 @@ gateway, which is also the only part of the system that talks to the network.
 |---|---|---|
 | Agent loop | `src/elicit/agent.py` | Runs one interview: plan, analyze, apply, select, ask or document. Knows nothing about providers or the benchmark; it receives the model as a function from messages to text. |
 | Ledger | `src/elicit/ledger.py` | The interview state: agenda areas (open, covered, declined), requirements with revision history and evidence, and open issues (vague, missing detail, conflict). Applies only changes it can validate. |
-| Detector | `src/elicit/detector.py` | Deterministic check that flags requirements using unverifiable wording from the ISO/IEC/IEEE 29148 list ("fast", "user-friendly") when no number is present. |
+| Detector | `src/elicit/detector.py` | Deterministic check that flags requirements using unverifiable wording of the kind ISO/IEC/IEEE 29148 advises against ("fast", "user-friendly") when no number is present. |
 | Selector | `src/elicit/selector.py` | Scores every open issue and uncovered area by value minus asking burden, picks the next target and decides when to stop. |
 | Prompts | `prompts/*.md`, `src/elicit/prompts.py` | Four templates (plan, analyze, ask, document) with a system and a user section. Their inputs and outputs are listed in `design/prompt_contract.json`. |
 | Schemas | `src/elicit/schemas.py` | Pydantic models for every structured model output. |
@@ -71,7 +71,7 @@ gateway, which is also the only part of the system that talks to the network.
 5. **Select.** Candidates are scored: an issue scores its kind weight
    (conflict 3, missing detail 2, vague 1.5) times its importance, an open area
    1.5 times its importance, minus 1 for each time it was already asked. A target
-   is asked at most twice. After the first three questions, targets below the
+   is asked at most twice. From the third question on, targets below the
    threshold are dropped; when none remain, the interview stops.
 6. **Ask or document.** The model phrases one short question about the chosen
    target, or writes the final document from the ledger and the conversation.

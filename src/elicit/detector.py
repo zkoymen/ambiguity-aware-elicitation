@@ -1,6 +1,6 @@
 """Deterministic vagueness checks that complement the model's own issue detection.
 
-The term list follows the unverifiable terms that ISO/IEC/IEEE 29148 asks
+The term list collects unverifiable wording of the kind ISO/IEC/IEEE 29148 asks
 specification writers to avoid. A statement that uses one of them without a
 number nearby gets a `vague` issue, unless the model already raised one.
 """

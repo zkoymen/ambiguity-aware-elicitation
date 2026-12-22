@@ -36,12 +36,12 @@ stakeholder reply
 | `src/elicit/agent.py` | interview loop |
 | `src/elicit/ledger.py` | requirements, issues and agenda areas, with validation |
 | `src/elicit/selector.py` | question selection and stop rule |
-| `src/elicit/detector.py` | vagueness checks (ISO/IEC/IEEE 29148 term list) |
+| `src/elicit/detector.py` | vagueness checks (terms of the kind ISO/IEC/IEEE 29148 advises against) |
 | `prompts/` | the four prompts |
 | `src/elicit/gateway.py` | model access with response cache, cost accounting and spending caps |
 | `src/elicit/bench/` | benchmark download, dialogue runs and scoring |
 | `eval/cases.json`, `src/elicit/cases.py` | normal, edge and adversarial test cases |
-| `results/` | per-episode scores and summary tables |
+| `results/` | per-episode scores, summary tables and analysis |
 | `design/` | architecture, prompt contract and risk register |
 
 Both systems in the comparison run through the benchmark's own dialogue runner.
@@ -71,6 +71,7 @@ python -m elicit split                                   # development and test 
 python -m elicit run --system agent --split test         # run interviews
 python -m elicit evaluate --system agent --split test    # score them
 python -m elicit report --split test                     # tables in results/
+python -m elicit analyze --split test                    # traces, targets and error classes
 python -m elicit spend                                   # tokens and cost so far
 python -m elicit interview "A booking site for a hair salon"   # interview a person
 python -m elicit cases                                   # normal, edge and adversarial test cases
@@ -111,31 +112,44 @@ EQR is the share of questions that clarify at least one requirement.
 Against the baseline on the same episodes, the agent improves ReqAlign by
 +0.109 (95% CI [+0.061, +0.158], sign-flip permutation p = 0.0002, better in 34
 of 45 episodes) and EQR by +0.244 (p < 0.001), while asking less than half as
-many questions. The gap is largest with the vague requester (ReqAlign 0.480 vs
-0.341).
+many questions. The gap is largest with the mind changer (ReqAlign 0.536 vs
+0.354), followed by the vague requester (0.480 vs 0.341). With the expert, the
+two systems are level (0.643 vs 0.636).
 
-The ablations change the picture of where the gain comes from. Turning issue
-tracking off gives the best scores and shorter interviews: on this benchmark the
-ledger, the agenda and focused single questions carry the improvement, and the
-extra clarification questions about vague wording do not pay off. The simulated
-vague requester withholds details rather than using ambiguous language, which
-limits what issue tracking can find. Asking three questions per turn reaches the
-same document quality in about half the turns, at a lower question
-effectiveness.
+Where the gain comes from (`results/test_analysis.md`):
 
-Most contradictions in the agent's documents come from two behaviours, found
-after the test run and left unchanged so the reported numbers stay clean:
+* **Interview.** The agent clarifies about as many distinct requirements per
+  interview as the baseline (44.2 vs 42.2) with less than half the questions. It
+  gets more out of the vague requester and the mind changer and less out of the
+  expert.
+* **Document.** Most of the extra coverage (0.573 vs 0.446 of the ground-truth
+  requirements) is in requirements that no question was credited with: the
+  agent's documents are longer and fill open areas with defaults. The two systems
+  use different document instructions, and no run separates that effect from the
+  ledger's.
+* **Issue tracking does not help here.** Switching it off gives a higher EQR
+  (+0.052, p = 0.012) and shorter interviews; the ReqAlign difference (+0.036) is
+  not significant (p = 0.08). Questions about missing details pay off less often
+  than questions about agenda areas (EQR 0.322 vs 0.507) and outrank less
+  important areas, so on average 1.9 planned areas are never asked about.
+* **Three questions per turn** reach the same document quality in about half the
+  turns, at a lower question effectiveness.
 
-* an area the stakeholder had not thought about is closed as "declined", and the
-  document then states that the feature is absent;
-* when colours were never discussed, the document says that no palette is
-  required, which contradicts tasks whose ground truth names colours.
+The agent's documents contradict more requirements than the baseline's (162 vs 22
+over 45 documents). Both main causes were found after the test run and left
+unchanged so the reported numbers stay clean:
+
+* in 11 interviews the turn budget ran out before the visual style was
+  discussed, and the document then says that no palette is prescribed, which
+  contradicts ground truths that name colours (107 of the 162);
+* features are stated as absent or restricted (39 of 162), for example after an
+  area the stakeholder had not thought about was closed as "declined".
 
 One `agent-k3` episode could not be scored because the judge returned an
 invalid score format on every retry; its comparisons use 44 pairs.
 
-Full tables: `results/test_summary.md`, `results/test_episodes.csv`. Development
-results are in the `dev_*` files.
+Full tables: `results/test_summary.md`, `results/test_analysis.md`,
+`results/test_episodes.csv`. Development results are in the `dev_*` files.
 
 ## Test cases and injection resistance
 
