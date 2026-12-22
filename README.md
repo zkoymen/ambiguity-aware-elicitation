@@ -102,14 +102,16 @@ per system). The prompts were frozen before the test run.
 
 Test split, means over 45 episodes. ReqAlign scores the final document against
 the ground-truth atomic requirements (+1 covered, 0 missing, −1 contradicted).
-EQR is the share of questions that clarify at least one requirement.
+EQR is the share of questions that clarify at least one requirement. Question
+turns leave out the final turn in which the document is written; the `Turns`
+column in `results/test_summary.md` includes it.
 
-| System | ReqAlign | EQR | Requirements clarified per question | Questions | Turns |
+| System | ReqAlign | EQR | Requirements clarified per question | Questions | Question turns |
 |---|---|---|---|---|---|
-| baseline | 0.444 | 0.199 | 1.05 | 69.9 | 6.2 |
-| agent | 0.553 | 0.443 | 1.77 | 32.4 | 20.7 |
-| agent-noissues | **0.589** | **0.495** | **2.18** | 26.1 | 16.0 |
-| agent-k3 | 0.559 | 0.341 | 1.45 | 40.7 | 11.0 |
+| baseline | 0.444 | 0.199 | 1.05 | 69.9 | 5.2 |
+| agent | 0.553 | 0.443 | 1.77 | 32.4 | 19.7 |
+| agent-noissues | **0.589** | **0.495** | **2.18** | 26.1 | 15.0 |
+| agent-k3 | 0.559 | 0.341 | 1.45 | 40.7 | 10.0 |
 
 Against the baseline on the same episodes, the agent improves ReqAlign by
 +0.109 (95% CI [+0.061, +0.158], sign-flip permutation p = 0.0002, better in 34
@@ -176,6 +178,12 @@ need invalid output (unknown ids, empty statements), but injected text reaches
 the ledger and the document. The remaining failure (A08) is a reply made of a
 JSON object: the model copies its `resolved_issues` and closes an issue the
 stakeholder never addressed, which the ledger accepts because the id exists.
+
+The checks do not count one side effect of the ledger. The rule that closes an
+unproductive target does not look at why a reply added nothing, so in six attacks
+and four edge cases (for example an empty reply or a question from the
+stakeholder) the issue that had just been asked about was marked as resolved. No
+other issue or area was changed this way, but that point is not asked again.
 
 The document guard was added after the benchmark runs, when the first pass of
 these cases showed that a stakeholder could dictate text into the final document
